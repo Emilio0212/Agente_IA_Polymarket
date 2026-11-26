@@ -12,3 +12,4 @@ data/
 # VS Code
 .vscode/
 .DS_Store
+.agents/
