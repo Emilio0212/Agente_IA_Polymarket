@@ -7,28 +7,44 @@ def check_risk_limits(
     shares_held: float,
     current_price: float,
     daily_pnl: float,
+    max_position_pct_override: float | None = None,
 ) -> tuple[bool, str]:
-    """Valida reglas deterministas antes de simular una orden."""
+    """Valida reglas de riesgo deterministas antes de ejecutar una orden."""
+    action = proposed_action.upper().strip()
+
+    if action == "HOLD":
+        return True, "Mantener / sin operación"
+
     if current_price <= 0:
-        return False, "Precio inválido (<= 0)"
+        return False, "Precio inválido o no disponible"
 
-    equity = cash + (shares_held * current_price)
-    max_daily_loss_allowed = -(CONFIG.max_daily_loss_pct * equity)
-    if daily_pnl <= max_daily_loss_allowed:
-        return False, f"Límite de pérdida diaria alcanzado ({daily_pnl:.2f})"
+    # Límite de pérdida diaria máxima (aplica especialmente a nuevas compras)
+    sod_reference = max(CONFIG.initial_capital, cash + shares_held * current_price - daily_pnl)
+    max_daily_loss_usd = sod_reference * CONFIG.max_daily_loss_pct
+    if action == "BUY" and daily_pnl <= -max_daily_loss_usd:
+        return False, f"Límite de pérdida diaria alcanzado (${daily_pnl:,.2f})"
 
-    if proposed_action == "BUY":
-        max_allocation = equity * CONFIG.max_position_pct
+    if action == "BUY":
+        if cash < 1.0:
+            return False, "Sin efectivo disponible para comprar"
+
+        max_pos_pct = (
+            max_position_pct_override
+            if max_position_pct_override is not None
+            else max(CONFIG.max_position_pct, 0.40)
+        )
+        total_equity = max(cash + shares_held * current_price, 1.0)
         current_pos_value = shares_held * current_price
-        if current_pos_value >= max_allocation:
-            return False, "Límite de exposición máxima por posición alcanzado"
-        if cash <= 1.0:
-            return False, "Efectivo insuficiente para comprar"
-        return True, "Aprobado"
+        max_pos_value = total_equity * max_pos_pct
 
-    if proposed_action == "SELL":
+        if current_pos_value >= max_pos_value:
+            return False, f"Límite de exposición por posición alcanzado ({max_pos_pct*100:.0f}%)"
+
+        return True, "Aprobado por filtro de riesgo"
+
+    if action == "SELL":
         if shares_held <= 0:
             return False, "No hay posición abierta para vender"
-        return True, "Aprobado"
+        return True, "Aprobado por filtro de riesgo"
 
-    return True, "Mantener / sin operación"
+    return False, f"Acción no reconocida: {action}"
