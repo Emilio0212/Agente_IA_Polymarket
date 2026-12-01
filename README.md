@@ -88,3 +88,5 @@ streamlit run app.py
 ## Nota sobre simulación y riesgo
 
 Este proyecto está diseñado con fines académicos y de simulación en **modo Paper** (`ALPACA_PAPER=true`). No constituye asesoría financiera ni garantiza resultados en mercados reales.
+
+## Capturas de pantalla de la aplicación se encuentran en la carpeta evidencias.
