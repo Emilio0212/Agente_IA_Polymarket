@@ -12,6 +12,7 @@ Aplicación interactiva en **Streamlit** para monitorear precios de mercado, eva
   * **Polymarket:** consulta de mercados abiertos y libro de órdenes.
 * **Portafolio de 30 empresas:** incluye tickers como `NVDA`, `AAPL`, `MSFT`, `AMZN`, `GOOGL`, `META`, `TSLA`, `AMD`, `AVGO`, `NFLX`, `JPM`, `V`, `MA`, `BAC`, `COST`, `WMT`, `HD`, `PG`, `KO`, `PEP`, `DIS`, `CRM`, `ADBE`, `CSCO`, `INTC`, `QCOM`, `ORCL`, `LLY`, `UNH` y `XOM`, con evaluación individual o en lote.
 * **Señales cuantitativas (`signals/time_series.py`):** cálculo de rendimientos simples, *momentum* ponderado, volatilidad y generación de señales `BUY`, `SELL` o `HOLD` según el umbral configurado.
+* **Evaluación de Machine Learning (`ml_evaluation.py`):** ensamble probabilístico (`50% / 50%`) entre **Regresión Logística** (`LogisticRegression` con `StandardScaler` ajustado por pliegue) y **Gradient Boosting** (`HistGradientBoostingClassifier`), validado fuera de muestra mediante *walk-forward* con periodo de embargo para evitar fuga de datos, calibración (*Brier Score* y *ROC-AUC*) y comparación frente a líneas base (*Buy & Hold*, cruce *SMA* y aleatorio) descontando **10 bps** de costos por cambio de posición.
 * **Control de riesgo (`execution/risk_guard.py`):** validación determinista de efectivo disponible, existencia de posición abierta al vender, exposición máxima y pérdida diaria máxima.
 * **Ejecución en Paper local y Alpaca Paper (`execution/paper_broker.py` y `execution/alpaca_trader.py`):** registro de efectivo, posiciones por activo (`positions`) y bitácora (`logs`) en SQLite (`data/bot_state.db`), además de envío de órdenes de mercado a Alpaca Paper y modo de prueba manual (`Auto`, `Forzar BUY`, `Forzar SELL`).
 * **Visualización y análisis actuarial (`app.py` y `execution/actuarial.py`):** gráfica de velas japonesas con Plotly (con marcadores de `BUY` y `SELL`), curva de patrimonio, *win rate*, ganancia/pérdida media, esperanza matemática, *profit factor*, *max drawdown* y volatilidad de retornos.
@@ -22,9 +23,14 @@ Aplicación interactiva en **Streamlit** para monitorear precios de mercado, eva
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml                # Workflow de CI para compilación y verificación en GitHub Actions
 ├── app.py                        # Interfaz principal en Streamlit, velas, escaneo de 30 empresas y paneles
+├── ml_evaluation.py              # Validación walk-forward, modelos ML, calibración y líneas base con costos
 ├── config/
 │   └── settings.py               # Configuración centralizada (CONFIG) y variables de entorno
+├── docs/                         # Diagrama de arquitectura, informe de estrategia y evidencias
 ├── market_data/
 │   ├── alpaca_client.py          # Obtención de precios y cotizaciones desde Alpaca
 │   ├── gamma_client.py           # Consulta de mercados abiertos en Polymarket
@@ -73,6 +79,12 @@ SIGNAL_THRESHOLD=0.001
 streamlit run app.py
 ```
 
+4. **Ejecuta la evaluación de Machine Learning fuera de muestra:**
+
+```bash
+python ml_evaluation.py
+```
+
 ---
 
 ## Uso rápido
@@ -89,4 +101,4 @@ streamlit run app.py
 
 Este proyecto está diseñado con fines académicos y de simulación en **modo Paper** (`ALPACA_PAPER=true`). No constituye asesoría financiera ni garantiza resultados en mercados reales.
 
-## Capturas de pantalla de la aplicación se encuentran en la carpeta evidencias.
+## Capturas de pantalla del funcionamiento de la aplicación se encuentran en la carpeta evidencias.
