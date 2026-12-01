@@ -24,7 +24,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install pytest py_compile
 
       - name: Compilar todos los archivos Python (bytecode check)
         run: |
@@ -33,6 +32,8 @@ jobs:
       - name: Verificar sintaxis e importaciones principales
         env:
           ALPACA_PAPER: "true"
+          ALPACA_API_KEY: "dummy_key"
+          ALPACA_SECRET_KEY: "dummy_secret"
         run: |
           python -c "import signals.time_series as ts; print('signals OK:', ts.evaluate_signal([100.0, 101.0, 103.0], threshold=0.005))"
           python -c "import execution.paper_broker as pb; b = pb.PaperBroker(':memory:'); print('broker OK:', b.get_state())"
