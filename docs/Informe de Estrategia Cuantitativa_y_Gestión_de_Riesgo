@@ -1,0 +1,14 @@
+Tesis de la estrategia
+• Hipótesis: En activos de alta liquidez (como el portafolio de 30 acciones tecnológicas, financieras, de consumo y salud), movimientos sostenidos de momentum en retornos recientes tienden a prolongarse en el corto plazo cuando superan un umbral mínimo de ruido, mientras que reversiones bruscas o señales contrarias indican agotamiento del impulso. 
+• Régimen favorable y limitación: Funciona mejor en mercados con tendencia o impulsos claros; en mercados laterales con bajo movimiento o ruido constante, un umbral bajo puede generar señales frecuentes y mayor rotación, mientras que en tendencias alcistas muy fuertes (como el periodo evaluado en NVDA) estrategias selectivas pueden capturar menor retorno bruto que Buy & Hold pero con menor drawdown máximo.
+Dirección operativa: Exclusivamente Long
+• El sistema opera únicamente en posiciones long (compra y posterior cierre/venta) en simulación. 
+• Justificación: Operar long-only evita la complejidad, costos de préstamo de acciones (borrow fees), restricciones de disponibilidad (shortable/ETB) y riesgo de short squeeze asociados a ventas en corto en acciones, manteniendo coherencia con la simulación en Paper. 
+Reglas de entrada, salida e invalidación
+• Entrada (BUY): Se propone compra cuando la señal cuantitativa supera el umbral (>= threshold) o se activa prueba manual Forzar BUY, siempre que check_risk_limits apruebe la operación y exista efectivo disponible (>= $1.00). 
+• Salida (SELL): Se propone venta cuando la señal cruza por debajo de -threshold, se activa salida por protección/objetivo o se usa Forzar SELL, requiriendo que exista posición abierta (shares > 0) para evitar rechazos del broker (qty must be > 0). 
+• Condición de invalidación: Una tesis long queda invalidada si el precio cae por debajo del nivel de Stop Loss definido, si la señal de momentum se revierte a territorio negativo relevante o si el filtro de riesgo bloquea nuevas entradas por pérdida diaria o falta de liquidez/posición. 
+Parámetros de riesgo, tamaño de posición y costos
+• Stop Loss (SL) y Take Profit (TP): Se establecen umbrales de protección y toma de ganancias respecto al precio de entrada (por ejemplo, SL acotado para limitar pérdidas por operación y TP para asegurar ganancias en impulsos favorables, manteniendo disciplina de salida).
+• Tamaño de posición: Acotado por el monto configurado por orden (Monto por compra (USD)), efectivo disponible y topes de exposición (MAX_POSITION_PCT), evitando comprometer el 100 % del capital en una sola entrada. 
+• Costos de transacción y deslizamiento: En la evaluación fuera de muestra (ml_evaluation.py) se aplican 10 bps (0.10%) por cambio de posición para reflejar comisiones, spread y deslizamiento (slippage), y en la app en vivo se registra cada ejecución en la bitácora SQLite para auditar el desempeño neto mediante el módulo actuarial. 
